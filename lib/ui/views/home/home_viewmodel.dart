@@ -23,6 +23,15 @@ class HomeViewModel extends BaseViewModel {
   List<MoodEntry> get recentEntries =>
       _moodService.recent(count: timelineSize);
 
+  /// Every entry within the last 7 calendar days — used to feed the
+  /// sparkline so days with multiple entries still show their average.
+  List<MoodEntry> get entriesLastWeek {
+    final cutoff = DateTime.now().subtract(const Duration(days: 7));
+    return _moodService.entries
+        .where((e) => e.timestamp.isAfter(cutoff))
+        .toList(growable: false);
+  }
+
   bool get hasEntries => recentEntries.isNotEmpty;
 
   /// Called from the view's `onViewModelReady` to hydrate from storage.
@@ -53,6 +62,26 @@ class HomeViewModel extends BaseViewModel {
   /// Called by the view when the replay animation completes.
   void onReplayFinished() {
     _replayingIndex = null;
+    rebuildUi();
+  }
+
+  /// Removes the entry at [index] in [recentEntries].
+  Future<void> deleteEntry(int index) async {
+    final entries = recentEntries;
+    if (index < 0 || index >= entries.length) return;
+    await _moodService.deleteEntry(entries[index].timestamp);
+    if (_replayingIndex == index) _replayingIndex = null;
+    rebuildUi();
+  }
+
+  /// Updates the description of the entry at [index] in [recentEntries].
+  Future<void> updateEntryDescription(int index, String description) async {
+    final entries = recentEntries;
+    if (index < 0 || index >= entries.length) return;
+    await _moodService.updateDescription(
+      entries[index].timestamp,
+      description,
+    );
     rebuildUi();
   }
 }

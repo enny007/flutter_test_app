@@ -45,6 +45,38 @@ class MoodService {
     return entry;
   }
 
+  /// Removes the entry whose timestamp matches [timestamp] (timestamps
+  /// are unique per log call). No-op if not found.
+  Future<void> deleteEntry(DateTime timestamp) async {
+    _entries = _entries.where((e) => e.timestamp != timestamp).toList();
+    await _persist();
+  }
+
+  /// Replaces the description of the entry identified by [timestamp].
+  /// Returns the updated entry, or null if no match.
+  Future<MoodEntry?> updateDescription(
+    DateTime timestamp,
+    String description,
+  ) async {
+    var found = false;
+    MoodEntry? updated;
+    _entries = _entries.map((e) {
+      if (e.timestamp == timestamp) {
+        found = true;
+        updated = MoodEntry(
+          mood: e.mood,
+          timestamp: e.timestamp,
+          description: description,
+        );
+        return updated!;
+      }
+      return e;
+    }).toList();
+    if (!found) return null;
+    await _persist();
+    return updated;
+  }
+
   /// Removes every persisted entry. Handy for tests / debug.
   Future<void> clear() async {
     _entries = [];
