@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CustomPainter Tutor — Mood Tracker</title>
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --ink: #1F2937;
+    --muted: #6B7280;
+    --line: #E5E7EB;
+    --accent: #22C55E;
+    --accent-amber: #FBBF24;
+    --accent-red: #EF4444;
+    --code-bg: #0F172A;
+    --code-ink: #E2E8F0;
+    --highlight: #FFF7CC;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    line-height: 1.65;
+    font-size: 17px;
+  }
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 48px 28px 96px;
+  }
+  header {
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 32px;
+    letter-spacing: -0.5px;
+  }
+  header p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  h2 {
+    margin: 56px 0 12px;
+    font-size: 24px;
+    letter-spacing: -0.3px;
+    border-left: 4px solid var(--accent);
+    padding-left: 12px;
+  }
+  h3 {
+    margin: 32px 0 8px;
+    font-size: 18px;
+    color: var(--ink);
+  }
+  p { margin: 12px 0; }
+  code {
+    background: #EEF2F7;
+    color: #1F2937;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.93em;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    padding: 18px 20px;
+    border-radius: 12px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; }
+  .key {
+    background: linear-gradient(0deg, var(--highlight) 0%, var(--highlight) 100%);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .callout {
+    background: white;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent-amber);
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 20px 0;
+    font-size: 15px;
+  }
+  .callout.warning { border-left-color: var(--accent-red); }
+  .callout strong { color: var(--ink); }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 16px 0;
+    font-size: 15px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  th { background: white; font-weight: 700; }
+  td code { font-size: 13px; }
+
+  /* The interactive demos */
+  .demo {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+    margin: 20px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .demo .row {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+  }
+  .demo figcaption {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  canvas {
+    display: block;
+    background: transparent;
+  }
+  .face-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .toc {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 22px;
+    margin: 24px 0 32px;
+  }
+  .toc h3 { margin: 0 0 8px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .toc ol { margin: 0; padding-left: 20px; }
+  .toc li { margin: 4px 0; }
+  .toc a { color: var(--ink); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .slider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+  .slider input { width: 220px; }
+  .anim-button {
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    background: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .anim-button:hover { background: #F9FAFB; }
+  .pill {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .pill.arc { background: var(--accent-amber); color: #1F2937; }
+  .pill.path { background: var(--accent-red); }
+  .pill.circle { background: var(--accent); }
+  .axis-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>CustomPainter, explained for the Loom 📹</h1>
+  <p>A focused tutor on the part you said is hardest. Live drawings, plain language, then the exact lines from your <code>mood_face.dart</code>. Read top-to-bottom; ~12 minutes.</p>
+</header>
+
+<div class="toc">
+  <h3>What's here</h3>
+  <ol>
+    <li><a href="#why">Why CustomPainter exists at all</a></li>
+    <li><a href="#contract">The two-method contract</a></li>
+    <li><a href="#coords">The coordinate system (the one gotcha)</a></li>
+    <li><a href="#circle">Primitive 1 — <code>drawCircle</code></a></li>
+    <li><a href="#arc">Primitive 2 — <code>drawArc</code> (the most important)</a></li>
+    <li><a href="#path">Primitive 3 — <code>drawPath</code></a></li>
+    <li><a href="#five">How the 5 moods differ — in one sentence each</a></li>
+    <li><a href="#anim">The <code>animation</code> parameter</a></li>
+    <li><a href="#say">Exactly what to say in the Loom</a></li>
+  </ol>
+</div>
+
+<!-- ============================================= -->
+<h2 id="why">1. Why CustomPainter exists at all</h2>
+
+<p>Most of the time in Flutter you write <strong>declarative</strong> UI: <code>Container</code>, <code>Row</code>, <code>Column</code>, <code>Icon</code>. You describe a tree of widgets and Flutter decides what pixels to push.</p>
+
+<p>That works great for buttons and lists. It falls apart when you need a shape that <em>doesn't decompose</em> into widgets — like a face with a curved mouth + tilted eyebrows + a teardrop.</p>
+
+<p><span class="key">CustomPainter is the escape hatch.</span> You get a <code>Canvas</code> and you tell it "draw a circle here, an arc there, a path through these points." It's imperative drawing — the same model as HTML <code>&lt;canvas&gt;</code>, SwiftUI's <code>Path</code>, or SVG.</p>
+
+<div class="callout">
+  <strong>The one-sentence answer if asked "why CustomPainter?":</strong><br>
+  "Because the brief required drawing faces with primitives, and even if it hadn't, building a face out of nested <code>Positioned</code> + <code>Transform.rotate</code> widgets would have been ten times more code than just telling the canvas what to draw."
+</div>
+
+<!-- ============================================= -->
+<h2 id="contract">2. The two-method contract</h2>
+
+<p>Every <code>CustomPainter</code> implements exactly two methods. Yours is no different:</p>
+
+<pre><code>class MoodFacePainter extends CustomPainter {
+  MoodFacePainter({required this.mood, this.animation = 0});
+
+  final MoodType mood;
+  final double animation;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // 👇 you draw stuff here
+  }
+
+  @override
+  bool shouldRepaint(covariant MoodFacePainter old) =&gt;
+      old.mood != mood || old.animation != animation;
+}</code></pre>
+
+<p><strong><code>paint</code></strong> — Flutter calls this when it needs pixels. <code>canvas</code> is what you draw on, <code>size</code> tells you how big your slot is (because the parent widget decides that, not you).</p>
+
+<p><strong><code>shouldRepaint</code></strong> — Flutter calls this to ask "did anything change?" If you return <code>false</code>, Flutter reuses the cached bitmap and skips <code>paint</code> entirely. <span class="key">Get this wrong and you either repaint every frame (slow) or never repaint (stale).</span> Yours returns <code>true</code> only when the mood or the animation value changed — which is exactly right.</p>
+
+<!-- ============================================= -->
+<h2 id="coords">3. The coordinate system (the one gotcha)</h2>
+
+<p>Before any drawing makes sense, know this:</p>
+
+<div class="demo">
+  <canvas id="cx-coords" width="280" height="200"></canvas>
+  <figcaption>(0,0) is top-left. X grows right. Y grows <em>down</em>. Same as web canvas.</figcaption>
+</div>
+
+<p>If you're used to math class where Y grows up, this trips you up. In yours: <code>center.dy - radius</code> means "above center," <code>center.dy + radius</code> means "below center." That's why eyebrows use <code>browY = center.dy - radius * 0.42</code> — negative offset = upward.</p>
+
+<p><strong>Angles</strong> are measured in <em>radians</em>, not degrees. And they start from the 3 o'clock position and go <em>clockwise</em>:</p>
+
+<div class="demo">
+  <canvas id="cx-angles" width="280" height="220"></canvas>
+  <figcaption>0 = right (3 o'clock). π/2 = down (6 o'clock). π = left. 3π/2 = up.</figcaption>
+</div>
+
+<p>This matters for <code>drawArc</code>, which is next.</p>
+
+<!-- ============================================= -->
+<h2 id="circle"><span class="pill circle">drawCircle</span> Primitive 1</h2>
+
+<p>The easiest one. Three args: center, radius, paint.</p>
+
+<pre><code>canvas.drawCircle(center, radius, fillPaint);</code></pre>
+
+<p><code>Paint</code> is the "brush" — color, stroke width, style (fill or stroke). Your head uses it twice: once filled, once stroked, to get the outline effect:</p>
+
+<pre><code>final fill = Paint()
+  ..style = PaintingStyle.fill
+  ..color = Color.lerp(mood.accent, Colors.white, 0.65)!;
+final stroke = Paint()
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = radius * 0.06
+  ..color = mood.accent;
+
+canvas.drawCircle(center, radius, fill);    // pale fill
+canvas.drawCircle(center, radius, stroke);  // accent ring on top</code></pre>
+
+<div class="demo">
+  <canvas id="cx-circle" width="200" height="200"></canvas>
+  <figcaption>Two <code>drawCircle</code> calls, same center, same radius — fill then stroke.</figcaption>
+</div>
+
+<p>The eyes use the same primitive, just smaller:</p>
+
+<pre><code>canvas.drawCircle(left, radius * 0.11, eyePaint);  // black eye
+canvas.drawCircle(left.translate(r * 0.03, -r * 0.03), r * 0.035, whitePaint); // white highlight</code></pre>
+
+<p>That's it. <code>drawCircle</code> is just a stamp.</p>
+
+<!-- ============================================= -->
+<h2 id="arc"><span class="pill arc">drawArc</span> Primitive 2 — the most important</h2>
+
+<p><span class="key">This is the heart of how the 5 moods differ.</span> If you only understand one primitive deeply, make it this one.</p>
+
+<p>An <strong>arc</strong> is a portion of an ellipse. The signature:</p>
+
+<pre><code>canvas.drawArc(
+  Rect rect,        // the bounding box of the full ellipse
+  double startAngle,// where the arc starts (radians)
+  double sweepAngle,// how far it sweeps (radians)
+  bool useCenter,   // false = open arc, true = pie slice
+  Paint paint,
+);</code></pre>
+
+<p>The key insight: <strong>the same rectangle can hold a smile or a frown</strong> — you just change where you start sweeping.</p>
+
+<div class="demo">
+  <div class="row">
+    <div class="face-card">
+      <canvas id="cx-smile" width="180" height="120"></canvas>
+      <figcaption>start = 0, sweep = π<br/>(0 → π, bottom half)</figcaption>
+    </div>
+    <div class="face-card">
+      <canvas id="cx-frown" width="180" height="120"></canvas>
+      <figcaption>start = π, sweep = π<br/>(π → 2π, top half)</figcaption>
+    </div>
+  </div>
+  <p class="axis-note">Same rectangle. Same sweep length. Different starting angle. ← <em>This is the trick.</em></p>
+</div>
+
+<p>Here's the exact code from your painter:</p>
+
+<pre><code>// HAPPY
+canvas.drawArc(mouthRect, 0, math.pi, false, stroke);
+//                        ↑     ↑
+//             start at 3 o'clock,  sweep half a circle clockwise
+//             → curves downward across the bottom = smile
+
+// SAD (using a slightly different rect for vertical balance)
+canvas.drawArc(frownRect, math.pi, math.pi, false, stroke);
+//                        ↑         ↑
+//             start at 9 o'clock,  sweep half a circle clockwise
+//             → curves upward across the top = frown</code></pre>
+
+<div class="callout">
+  <strong>If they ask "how do you draw a smile?" in the Loom:</strong><br>
+  "<code>drawArc</code> with a sweep of π starting at angle zero — that's the bottom half of an ellipse, which looks like a smile. A frown is the same sweep starting at angle π — the top half. Same primitive, opposite half."
+</div>
+
+<p>The <strong>very happy</strong> grin uses <code>useCenter: true</code> — that closes the arc back to the rectangle's center, making a filled pie slice (the open mouth), then a smaller red arc on top is the tongue.</p>
+
+<p><code>drawArc</code> is also what makes the happy <code>^^</code> eyes — small upward arcs centered on each eye position.</p>
+
+<!-- ============================================= -->
+<h2 id="path"><span class="pill path">drawPath</span> Primitive 3</h2>
+
+<p>For anything that isn't a circle or a clean arc, you build a <code>Path</code> — a sequence of pen movements — then draw it.</p>
+
+<p>The pen movements you use:</p>
+
+<table>
+  <tr><th>Method</th><th>What it does</th><th>Used for in your face</th></tr>
+  <tr><td><code>moveTo(x, y)</code></td><td>Lift pen, jump to (x,y)</td><td>Start of every path</td></tr>
+  <tr><td><code>lineTo(x, y)</code></td><td>Draw a straight line to (x,y)</td><td>Eyebrows, neutral mouth</td></tr>
+  <tr><td><code>quadraticBezierTo(cx, cy, x, y)</code></td><td>Curve with one control point</td><td>Teardrop sides</td></tr>
+  <tr><td><code>cubicTo(c1x, c1y, c2x, c2y, x, y)</code></td><td>Curve with two control points</td><td>Wavy frown for very-sad</td></tr>
+  <tr><td><code>close()</code></td><td>Connect back to where you started</td><td>Sealing the teardrop</td></tr>
+</table>
+
+<h3>3a. Straight line — the neutral mouth</h3>
+
+<pre><code>final flat = Path()
+  ..moveTo(center.dx - mouthWidth / 2, mouthY)
+  ..lineTo(center.dx + mouthWidth / 2, mouthY);
+canvas.drawPath(flat, stroke);</code></pre>
+
+<div class="demo">
+  <canvas id="cx-line" width="200" height="60"></canvas>
+  <figcaption><code>moveTo</code> + <code>lineTo</code> = a straight line. Neutral mouth.</figcaption>
+</div>
+
+<h3>3b. Tilted line — the eyebrows</h3>
+
+<p>An eyebrow is also two points connected with <code>lineTo</code>, but the points themselves come from sin/cos of an angle. <span class="key">One variable — <code>tiltDeg</code> — encodes the whole mood gradient:</span></p>
+
+<pre><code>final tiltDeg = switch (mood) {
+  MoodType.veryHappy => -18.0,  // outer corner UP
+  MoodType.happy     => -10.0,
+  MoodType.neutral   =>   0.0,  // flat (skipped entirely)
+  MoodType.sad       =>  12.0,
+  MoodType.verySad   =>  20.0,  // inner corner UP
+};</code></pre>
+
+<div class="demo">
+  <canvas id="cx-brows" width="420" height="120"></canvas>
+  <figcaption>Same primitive, different <code>tiltDeg</code>. Left = happy, right = sad.</figcaption>
+</div>
+
+<h3>3c. Cubic Bézier — the very-sad wavy frown</h3>
+
+<p>A cubic Bézier takes a start point, two control points (which "pull" the curve toward themselves), and an end point. The result is one smooth wiggly line.</p>
+
+<pre><code>final p = Path()..moveTo(left, mouthY);
+p.cubicTo(
+  center - w*0.2, mouthY - r*0.25,   // pulls UP on the left side
+  center + w*0.2, mouthY + r*0.25,   // pulls DOWN on the right side
+  right, mouthY,                      // end point
+);
+canvas.drawPath(p, stroke);</code></pre>
+
+<div class="demo">
+  <canvas id="cx-wave" width="240" height="120"></canvas>
+  <figcaption>One <code>cubicTo</code> call. The wave comes from the two opposing control points.</figcaption>
+</div>
+
+<div class="callout">
+  <strong>You don't need to memorize Bézier math.</strong> The thing to say in the Loom: "It's a curve with two control points that pull the shape — I used opposing pulls to get the wavy feeling for the very-sad mouth."
+</div>
+
+<!-- ============================================= -->
+<h2 id="five">7. How the 5 moods differ — one sentence each</h2>
+
+<p>If the interviewer asks "what specifically makes each face different," here's the cheat sheet:</p>
+
+<table>
+  <tr><th>Mood</th><th>Eyebrows</th><th>Eyes</th><th>Mouth</th></tr>
+  <tr><td><strong>Very happy</strong></td><td>tilt −18°</td><td><code>^^</code> arcs (drawArc)</td><td>Filled arc + tongue (useCenter=true)</td></tr>
+  <tr><td><strong>Happy</strong></td><td>tilt −10°</td><td>Round + pupil</td><td>Upward open arc (drawArc, sweep π from 0)</td></tr>
+  <tr><td><strong>Neutral</strong></td><td>none (hidden)</td><td>Round + pupil</td><td>Straight line (drawPath, lineTo)</td></tr>
+  <tr><td><strong>Sad</strong></td><td>tilt +12°</td><td>Round + pupil</td><td>Downward open arc (drawArc, sweep π from π)</td></tr>
+  <tr><td><strong>Very sad</strong></td><td>tilt +20°</td><td>Round + teardrop path</td><td>Wavy frown (drawPath, cubicTo)</td></tr>
+</table>
+
+<p>All five rendered live below — each drawn with the same painter, only the <code>mood</code> field changes:</p>
+
+<div class="demo">
+  <div class="row" id="cx-all-five"></div>
+  <figcaption>All five from your actual painter logic, redrawn here in JS.</figcaption>
+</div>
+
+<!-- ============================================= -->
+<h2 id="anim">8. The <code>animation</code> parameter</h2>
+
+<p>Your painter takes an extra value: <code>animation</code>, a number from 0 to 1.</p>
+
+<pre><code>final pulse = math.sin(animation * math.pi) * 0.08;
+final radius = (size.width / 2) * (0.86 + pulse);</code></pre>
+
+<p><code>sin(x)</code> on the range 0 to π gives a smooth curve that <strong>starts at 0, peaks at 1 in the middle, and ends at 0</strong>. So multiplying by 0.08 makes the head pulse <em>up to 8% bigger</em> and back to normal — a single bounce.</p>
+
+<div class="demo">
+  <canvas id="cx-anim" width="200" height="200"></canvas>
+  <div class="slider">
+    <span>animation =</span>
+    <input id="anim-slider" type="range" min="0" max="100" value="0" />
+    <span id="anim-value">0.00</span>
+  </div>
+  <button class="anim-button" id="anim-play">Play full bounce</button>
+  <figcaption>Drag the slider — see exactly what the painter does at each value.</figcaption>
+</div>
+
+<p><span class="key">The painter has no concept of time.</span> It just reads a number. The widget (<code>_HomeBody</code>) owns the <code>AnimationController</code>, which ticks the value from 0 to 1 over 650 ms and passes it down. That separation means the painter is pure — you could screenshot it at any animation value.</p>
+
+<!-- ============================================= -->
+<h2 id="say">9. Exactly what to say in the Loom (CustomPainter section)</h2>
+
+<p>Read this aloud once or twice and you'll have it. ~90 seconds.</p>
+
+<div class="callout">
+  <p>"Each face is a <code>CustomPainter</code>. It has two methods: <code>paint</code>, which takes a canvas and a size and draws the pixels; and <code>shouldRepaint</code>, which tells Flutter when to actually redraw — I only repaint when the mood or animation value changes."</p>
+
+  <p>"I use three primitives.</p>
+
+  <p><strong>First, <code>drawCircle</code></strong> — for the head and the eyes. Center, radius, paint."</p>
+
+  <p><strong>Second, <code>drawArc</code></strong> — for the mouths. An arc is part of an ellipse, defined by a start angle and a sweep angle. The trick is that a smile and a frown use the same primitive: a smile sweeps π radians starting from zero — that's the bottom half of an ellipse. A frown sweeps π radians starting from π — the top half. Same call, opposite half."</p>
+
+  <p><strong>Third, <code>drawPath</code></strong> — for anything custom. Eyebrows are a path of two points connected with <code>lineTo</code>, and the angle of the line is a single variable that goes from −18 degrees for very happy through zero for neutral up to +20 for very sad. The very-sad mouth is a cubic Bézier curve, the teardrop is two quadratic Béziers closed into a shape."</p>
+
+  <p>"There's also an animation parameter — a 0-to-1 value the widget passes down. I use <code>sin(animation × π)</code> to get a smooth bounce — peaks at 0.5, returns to zero at 1. The head radius pulses by 8%. The painter itself has no concept of time; it just reads a number."</p>
+</div>
+
+<p style="margin-top:48px;color:var(--muted);font-size:14px;text-align:center;border-top:1px solid var(--line);padding-top:24px;">
+  Open this in your browser side-by-side with the recording. Good luck on the Loom — you've got this. 🎙️
+</p>
+
+</div>
+
+<!-- ====================================================== -->
+<!-- The JavaScript that draws the live demos                -->
+<!-- (Pure canvas API — the equivalents of drawCircle/Arc/Path) -->
+<!-- ====================================================== -->
+<script>
+// Mood accent colors (same as your Dart code)
+const ACCENTS = {
+  veryHappy: '#22C55E',
+  happy:     '#84CC16',
+  neutral:   '#FBBF24',
+  sad:       '#F97316',
+  verySad:   '#EF4444',
+};
+
+// ───────────────────────────────────────────────
+// DEMO 1: Coordinate system
+// ───────────────────────────────────────────────
+(() => {
+  const c = document.getElementById('cx-coords');
+  const ctx = c.getContext('2d');
+  ctx.strokeStyle = '#1F2937';
+  ctx.fillStyle = '#1F2937';
+  ctx.lineWidth = 1.5;
+  ctx.font = '12px monospace';
+
+  // X axis
+  ctx.beginPath();
+  ctx.moveTo(20, 20);
+  ctx.lineTo(220, 20);
+  ctx.stroke();
+  // arrowhead
+  ctx.beginPath();
+  ctx.moveTo(220, 20); ctx.lineTo(214, 16); ctx.lineTo(214, 24); ctx.fill();
+  ctx.fillText('X →', 230, 25);
+
+  // Y axis
+  ctx.beginPath();
+  ctx.moveTo(20, 20);
+  ctx.lineTo(20, 170);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(20, 170); ctx.lineTo(16, 164); ctx.lineTo(24, 164); ctx.fill();
+  ctx.fillText('Y ↓', 8, 188);
+
+  // (0,0) label
+  ctx.fillStyle = '#EF4444';
+  ctx.beginPath();
+  ctx.arc(20, 20, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#1F2937';
+  ctx.fillText('(0,0)', 28, 14);
+
+  // Example point
+  ctx.fillStyle = '#22C55E';
+  ctx.beginPath();
+  ctx.arc(140, 110, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#1F2937';
+  ctx.fillText('(120, 90)', 148, 113);
+
+  // dashed guide
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = '#9CA3AF';
+  ctx.beginPath();
+  ctx.moveTo(20, 110); ctx.lineTo(140, 110);
+  ctx.moveTo(140, 20); ctx.lineTo(140, 110);
+  ctx.stroke();
+})();
+
+// ───────────────────────────────────────────────
+// DEMO 2: Angles (clock-face)
+// ───────────────────────────────────────────────
+(() => {
+  const c = document.getElementById('cx-angles');
+  const ctx = c.getContext('2d');
+  const cx = 140, cy = 110, r = 70;
+
+  ctx.strokeStyle = '#E5E7EB';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = '#1F2937';
+  ctx.strokeStyle = '#1F2937';
+  ctx.font = 'bold 13px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // Tick marks at 0, π/2, π, 3π/2
+  const ticks = [
+    { ang: 0,            label: '0',     lx: r + 22, ly: 0 },
+    { ang: Math.PI / 2,  label: 'π/2',   lx: 0,      ly: r + 18 },
+    { ang: Math.PI,      label: 'π',     lx: -(r + 18), ly: 0 },
+    { ang: 3 * Math.PI/2,label: '3π/2',  lx: 0,      ly: -(r + 18) },
+  ];
+  ticks.forEach(t => {
+    const x = cx + Math.cos(t.ang) * r;
+    const y = cy + Math.sin(t.ang) * r;
+    ctx.fillStyle = '#22C55E';
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1F2937';
+    ctx.fillText(t.label, cx + t.lx, cy + t.ly);
+  });
+
+  // Clockwise arrow
+  ctx.strokeStyle = '#6B7280';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.55, Math.PI * 1.7, Math.PI * 0.3);
+  ctx.stroke();
+  // arrowhead
+  const ax = cx + Math.cos(Math.PI * 0.3) * r * 0.55;
+  const ay = cy + Math.sin(Math.PI * 0.3) * r * 0.55;
+  ctx.beginPath();
+  ctx.moveTo(ax, ay);
+  ctx.lineTo(ax - 6, ay - 7);
+  ctx.lineTo(ax + 2, ay - 5);
+  ctx.fillStyle = '#6B7280';
+  ctx.fill();
+
+  ctx.fillStyle = '#6B7280';
+  ctx.font = '11px sans-serif';
+  ctx.fillText('clockwise', cx, cy + 4);
+})();
+
+// ───────────────────────────────────────────────
+// DEMO 3: drawCircle (head with fill + stroke)
+// ───────────────────────────────────────────────
+(() => {
+  const c = document.getElementById('cx-circle');
+  const ctx = c.getContext('2d');
+  const cx = 100, cy = 100, r = 70;
+
+  // fill
+  ctx.fillStyle = '#D1FAE5'; // pale green
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  // stroke
+  ctx.strokeStyle = ACCENTS.veryHappy;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.stroke();
+})();
+
+// ───────────────────────────────────────────────
+// DEMO 4: Smile (arc, sweep 0 → π)
+// ───────────────────────────────────────────────
+(() => {
+  const c = document.getElementById('cx-smile');
+  const ctx = c.getContext('2d');
+  const cx = 90, cy = 40;
+  const w = 80, h = 50;
+
+  // bounding rect (dashed, for clarity)
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = '#D1D5DB';
+  ctx.strokeRect(cx - w/2, cy, w, h);
+  ctx.setLineDash([]);
+
+  // the arc
+  ctx.strokeStyle = '#1F2937';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  // canvas .arc() params: cx, cy, r, startAngle, endAngle
+  // we draw the lower half of an ellipse approximated by a circle
+  ctx.ellipse(cx, cy + h/2, w/2, h/2, 0, 0, Math.PI);
+  ctx.stroke();
+})();
+
+// ───────────────────────────────────────────────
+// DEMO 5: Frown (arc, sweep π → 2π)
+// ───────────────────────────────────────────────
+(() => {
+  const c = document.getElementById('cx-frown');
+  const ctx = c.getContext('2d');
+  const cx = 90, cy = 40;
+  const w = 80, h = 50;
+
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = '#D1D5DB';
+  ctx.strokeRect(cx - w/2, cy + 28, w, h);
+  ctx.setLineDash([]);
+
+  ctx.strokeStyle = '#1F2937';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 28 + h/2, w/2, h/2, 0, Math.PI, Math.PI * 2);
+  ctx.stroke();
+})();
+
+// ───────────────────────────────────────────────
+// DEMO 6: Straight line (path/lineTo)
+// ───────────────────────────────────────────────
+(() => {
+  const c = document.getElementById('cx-line');
+  const ctx = c.getContext('2d');
+  ctx.strokeStyle = '#1F2937';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(40, 30);
+  ctx.lineTo(160, 30);
+  ctx.stroke();
+
+  // dots at the two points
+  ctx.fillStyle = '#22C55E';
+  [[40, 30], [160, 30]].forEach(([x, y]) => {
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+})();
+
+// ───────────────────────────────────────────────
+// DEMO 7: Eyebrows with varying tilt
+// ───────────────────────────────────────────────
+(() => {
+  const c = document.getElementById('cx-brows');
+  const ctx = c.getContext('2d');
+  const tilts = [-18, -10, 0, 12, 20];
+  const labels = ['vHappy', 'happy', 'neutral', 'sad', 'vSad'];
+  const spacing = 84;
+  const startX = 40;
+  const y = 60;
+  const len = 56;
+
+  ctx.strokeStyle = '#1F2937';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.fillStyle = '#6B7280';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'center';
+
+  tilts.forEach((deg, i) => {
+    const x = startX + i * spacing;
+    const rad = deg * Math.PI / 180;
+    const dx = Math.cos(rad) * len / 2;
+    const dy = Math.sin(rad) * len / 2;
+    ctx.beginPath();
+    ctx.moveTo(x - dx, y - dy);
+    ctx.lineTo(x + dx, y + dy);
+    ctx.stroke();
+
+    ctx.fillStyle = '#9CA3AF';
+    ctx.fillText(labels[i], x, y + 35);
+    ctx.fillText(`${deg}°`, x, y + 50);
+  });
+})();
+
+// ───────────────────────────────────────────────
+// DEMO 8: Wavy frown (cubic Bézier)
+// ───────────────────────────────────────────────
+(() => {
+  const c = document.getElementById('cx-wave');
+  const ctx = c.getContext('2d');
+  const left = 30, right = 210, mid = 120;
+  const baseY = 60;
+  const r = 50;
+
+  // the curve
+  ctx.strokeStyle = '#1F2937';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(left, baseY);
+  ctx.bezierCurveTo(
+    mid - 20, baseY - r * 0.45,   // control point 1: pulls UP
+    mid + 20, baseY + r * 0.45,   // control point 2: pulls DOWN
+    right, baseY
+  );
+  ctx.stroke();
+
+  // show control points (visual aid)
+  ctx.fillStyle = '#EF4444';
+  [[mid - 20, baseY - r * 0.45], [mid + 20, baseY + r * 0.45]].forEach(([x, y]) => {
+    ctx.beginPath();
+    ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  // dashed lines to end points
+  ctx.strokeStyle = '#FCA5A5';
+  ctx.setLineDash([3, 3]);
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(left, baseY); ctx.lineTo(mid - 20, baseY - r * 0.45);
+  ctx.moveTo(right, baseY); ctx.lineTo(mid + 20, baseY + r * 0.45);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#6B7280';
+  ctx.font = '11px sans-serif';
+  ctx.fillText('control points', 90, 105);
+})();
+
+// ───────────────────────────────────────────────
+// FULL FACE PAINTER (JS port of mood_face.dart)
+// Used in the "all five" demo and the animation demo
+// ───────────────────────────────────────────────
+function paintFace(ctx, w, h, mood, animation = 0) {
+  const cx = w / 2;
+  const cy = h / 2;
+  const pulse = Math.sin(animation * Math.PI) * 0.08;
+  const r = (w / 2) * (0.86 + pulse);
+  const accent = ACCENTS[mood];
+
+  // Head fill + stroke
+  ctx.fillStyle = mixWithWhite(accent, 0.65);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = r * 0.06;
+  ctx.stroke();
+
+  // Rim shine
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+  ctx.lineWidth = r * 0.05;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.82, Math.PI * 1.15, Math.PI * 1.5);
+  ctx.stroke();
+
+  // Eyes
+  const eyeOffsetX = r * 0.38;
+  const eyeOffsetY = r * 0.18;
+  const leftX = cx - eyeOffsetX, leftY = cy - eyeOffsetY;
+  const rightX = cx + eyeOffsetX, rightY = cy - eyeOffsetY;
+
+  if (mood === 'veryHappy') {
+    ctx.strokeStyle = '#1F2937';
+    ctx.lineWidth = r * 0.09;
+    ctx.lineCap = 'round';
+    [[leftX, leftY], [rightX, rightY]].forEach(([x, y]) => {
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.13, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+    });
+  } else if (mood === 'verySad') {
+    ctx.fillStyle = '#1F2937';
+    [[leftX, leftY], [rightX, rightY]].forEach(([x, y]) => {
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    // Teardrop on the left eye
+    ctx.fillStyle = '#38BDF8';
+    ctx.beginPath();
+    ctx.moveTo(leftX, leftY + r * 0.12);
+    ctx.quadraticCurveTo(leftX - r * 0.08, leftY + r * 0.3, leftX, leftY + r * 0.42);
+    ctx.quadraticCurveTo(leftX + r * 0.08, leftY + r * 0.3, leftX, leftY + r * 0.12);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    ctx.fillStyle = '#1F2937';
+    [[leftX, leftY], [rightX, rightY]].forEach(([x, y]) => {
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.11, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    // Pupils
+    ctx.fillStyle = 'white';
+    [[leftX, leftY], [rightX, rightY]].forEach(([x, y]) => {
+      ctx.beginPath();
+      ctx.arc(x + r * 0.03, y - r * 0.03, r * 0.035, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  // Eyebrows
+  if (mood !== 'neutral') {
+    const tiltDeg = {
+      veryHappy: -18, happy: -10, sad: 12, verySad: 20,
+    }[mood];
+    const tilt = tiltDeg * Math.PI / 180;
+    const browY = cy - r * 0.42;
+    const browLen = r * 0.34;
+    const gap = r * 0.38;
+
+    ctx.strokeStyle = '#1F2937';
+    ctx.lineWidth = r * 0.07;
+    ctx.lineCap = 'round';
+
+    [[-gap, false], [gap, true]].forEach(([offsetX, mirrored]) => {
+      const dir = mirrored ? -1 : 1;
+      const dx = Math.cos(tilt) * browLen / 2;
+      const dy = Math.sin(tilt) * browLen / 2 * dir;
+      ctx.beginPath();
+      ctx.moveTo(cx + offsetX - dx, browY - dy);
+      ctx.lineTo(cx + offsetX + dx, browY + dy);
+      ctx.stroke();
+    });
+  }
+
+  // Mouth
+  const mouthY = cy + r * 0.32;
+  const mouthW = r * 0.9;
+  const mouthRectH = r * 0.7;
+
+  ctx.strokeStyle = '#1F2937';
+  ctx.lineWidth = r * 0.09;
+  ctx.lineCap = 'round';
+
+  if (mood === 'veryHappy') {
+    // Filled grin
+    ctx.fillStyle = '#1F2937';
+    ctx.beginPath();
+    ctx.ellipse(cx, mouthY, mouthW / 2, mouthRectH / 2, 0, 0, Math.PI);
+    ctx.lineTo(cx - mouthW / 2, mouthY);
+    ctx.closePath();
+    ctx.fill();
+    // Tongue
+    ctx.fillStyle = '#EF4444';
+    ctx.beginPath();
+    ctx.ellipse(cx, mouthY + r * 0.18, mouthW * 0.275, r * 0.175, 0, 0, Math.PI);
+    ctx.lineTo(cx - mouthW * 0.275, mouthY + r * 0.18);
+    ctx.closePath();
+    ctx.fill();
+  } else if (mood === 'happy') {
+    ctx.beginPath();
+    ctx.ellipse(cx, mouthY, mouthW / 2, mouthRectH / 2, 0, 0, Math.PI);
+    ctx.stroke();
+  } else if (mood === 'neutral') {
+    ctx.beginPath();
+    ctx.moveTo(cx - mouthW / 2, mouthY);
+    ctx.lineTo(cx + mouthW / 2, mouthY);
+    ctx.stroke();
+  } else if (mood === 'sad') {
+    ctx.beginPath();
+    ctx.ellipse(cx, mouthY + r * 0.25, mouthW / 2, mouthRectH / 2, 0, Math.PI, Math.PI * 2);
+    ctx.stroke();
+  } else if (mood === 'verySad') {
+    ctx.beginPath();
+    ctx.moveTo(cx - mouthW / 2, mouthY);
+    ctx.bezierCurveTo(
+      cx - mouthW * 0.2, mouthY - r * 0.25,
+      cx + mouthW * 0.2, mouthY + r * 0.25,
+      cx + mouthW / 2, mouthY,
+    );
+    ctx.stroke();
+  }
+}
+
+function mixWithWhite(hex, t) {
+  // hex like '#22C55E', t = 0..1
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  const mix = c => Math.round(c + (255 - c) * t);
+  return `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
+}
+
+// ───────────────────────────────────────────────
+// DEMO 9: all 5 moods rendered live
+// ───────────────────────────────────────────────
+(() => {
+  const moods = ['veryHappy', 'happy', 'neutral', 'sad', 'verySad'];
+  const labels = ['Very happy', 'Happy', 'Neutral', 'Sad', 'Very sad'];
+  const container = document.getElementById('cx-all-five');
+  moods.forEach((m, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'face-card';
+    const canvas = document.createElement('canvas');
+    canvas.width = 90; canvas.height = 90;
+    wrap.appendChild(canvas);
+    const cap = document.createElement('figcaption');
+    cap.textContent = labels[i];
+    wrap.appendChild(cap);
+    container.appendChild(wrap);
+    paintFace(canvas.getContext('2d'), 90, 90, m);
+  });
+})();
+
+// ───────────────────────────────────────────────
+// DEMO 10: animation slider
+// ───────────────────────────────────────────────
+(() => {
+  const canvas = document.getElementById('cx-anim');
+  const ctx = canvas.getContext('2d');
+  const slider = document.getElementById('anim-slider');
+  const valueLabel = document.getElementById('anim-value');
+  const playBtn = document.getElementById('anim-play');
+
+  function render(val) {
+    ctx.clearRect(0, 0, 200, 200);
+    paintFace(ctx, 200, 200, 'happy', val);
+    valueLabel.textContent = val.toFixed(2);
+  }
+  slider.addEventListener('input', e => render(e.target.value / 100));
+  render(0);
+
+  playBtn.addEventListener('click', () => {
+    const start = performance.now();
+    const duration = 650;
+    function tick(now) {
+      const t = Math.min(1, (now - start) / duration);
+      slider.value = Math.round(t * 100);
+      render(t);
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+})();
+</script>
+
+</body>
+</html>

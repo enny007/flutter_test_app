@@ -1,11 +1,11 @@
 {
-    "name": "flutter_test_app",
-    "short_name": "flutter_test_app",
+    "name": "Mood Tracker",
+    "short_name": "Mood Tracker",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FAF7F2",
+    "theme_color": "#FAF7F2",
+    "description": "Log how you feel and see your past 7 entries on a hand-painted mood timeline.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -6,13 +6,10 @@ import 'package:stacked_services/stacked_services.dart';
 class StartupViewModel extends BaseViewModel {
   final _navigationService = locator<NavigationService>();
 
-  // Place anything here that needs to happen before we get into the application
+  // A brief splash so the cycling faces are visible before the home view
+  // takes over. Keep this short on web — a long static splash feels broken.
   Future runStartupLogic() async {
-    await Future.delayed(const Duration(seconds: 3));
-
-    // This is where you can make decisions on where your app should navigate when
-    // you have custom startup logic
-
+    await Future.delayed(const Duration(milliseconds: 1200));
     _navigationService.replaceWithHomeView();
   }
 }
